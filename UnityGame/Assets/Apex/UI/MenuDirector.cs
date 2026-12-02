@@ -13,6 +13,7 @@ namespace Apex.UI
     {
         private Transform _root;
         private Transform _turntable;
+        private Transform _drivers;
         private CarVisual _car;
         private ShowroomCamera _camera;
         private ReflectionProbe _probe;
@@ -146,6 +147,49 @@ namespace Apex.UI
                     new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0));
                 lq.Build("WallLogo", _root, MaterialLibrary.Emissive(new Color(0.03f, 0.03f, 0.035f), Color.white, 1.6f, logoTex), false);
             }
+            BuildDriverLineup();
+        }
+
+        /// <summary>Three original team drivers posing behind the turntable, in front of the logo wall.</summary>
+        private void BuildDriverLineup()
+        {
+            _drivers = new GameObject("DriverLineup").transform;
+            _drivers.SetParent(_root, false);
+            var suits = new[]
+            {
+                (name: "Driver_Vanta", x: -2.1f, z: -4.35f, yaw: 14f, pose: DriverFigureBuilder.Pose.HandsOnHips, suit: new DriverFigureBuilder.Suit
+                {
+                    Primary = new Color(0.035f, 0.035f, 0.04f), Accent = new Color(0.85f, 0.64f, 0.2f),
+                    Helmet = new Color(0.05f, 0.05f, 0.055f), HelmetStripe = new Color(0.9f, 0.68f, 0.22f), Visor = new Color(0.55f, 0.42f, 0.12f)
+                }),
+                (name: "Driver_Apex", x: 0f, z: -4.7f, yaw: 0f, pose: DriverFigureBuilder.Pose.ArmsCrossed, suit: new DriverFigureBuilder.Suit
+                {
+                    Primary = UITheme.Red, Accent = new Color(0.94f, 0.94f, 0.96f),
+                    Helmet = new Color(0.95f, 0.95f, 0.97f), HelmetStripe = UITheme.Red, Visor = new Color(0.06f, 0.07f, 0.09f)
+                }),
+                (name: "Driver_Kaiser", x: 2.1f, z: -4.35f, yaw: -14f, pose: DriverFigureBuilder.Pose.FistRaised, suit: new DriverFigureBuilder.Suit
+                {
+                    Primary = new Color(0.62f, 0.64f, 0.68f), Accent = new Color(0.1f, 0.3f, 0.85f),
+                    Helmet = new Color(0.1f, 0.28f, 0.8f), HelmetStripe = new Color(0.85f, 0.87f, 0.9f), Visor = new Color(0.2f, 0.45f, 0.9f)
+                })
+            };
+            foreach (var d in suits)
+            {
+                var t = DriverFigureBuilder.Build(_drivers, d.name, d.suit, d.pose);
+                t.localPosition = new Vector3(d.x, 0.006f, d.z);
+                t.localRotation = Quaternion.Euler(0f, d.yaw, 0f);   // facing +z, toward the menu camera
+            }
+            // a soft key light on the line-up so the suits read against the dark wall
+            var key = new GameObject("LineupLight").AddComponent<Light>();
+            key.transform.SetParent(_drivers, false);
+            key.type = LightType.Spot;
+            key.transform.localPosition = new Vector3(0f, 5.2f, 1.2f);
+            key.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, -4.2f, -5.6f));
+            key.spotAngle = 70f;
+            key.range = 18f;
+            key.intensity = 45f;
+            key.color = new Color(1f, 0.97f, 0.93f);
+            key.shadows = LightShadows.Soft;
         }
 
         private void SpawnCar(int index)
@@ -212,6 +256,12 @@ namespace Apex.UI
         private void Update()
         {
             if (_turntable != null) _turntable.Rotate(0f, (_camera != null && _camera.Mode == ShowroomCamera.CameraMode.Garage ? 4f : 7f) * Time.deltaTime, 0f);
+            // the line-up belongs to the home screen; the garage is about the car
+            if (_drivers != null && _camera != null)
+            {
+                bool show = _camera.Mode == ShowroomCamera.CameraMode.Cinematic;
+                if (_drivers.gameObject.activeSelf != show) _drivers.gameObject.SetActive(show);
+            }
         }
     }
 
@@ -220,7 +270,7 @@ namespace Apex.UI
     {
         public enum CameraMode { Cinematic, Garage }
         public CameraMode Mode = CameraMode.Cinematic;
-        private float _yaw = 35f, _pitch = 8f, _dist = 9f;
+        private float _yaw = 180f, _pitch = 8f, _dist = 9f;
         private float _t;
         private Vector3 _pos;
 
@@ -231,10 +281,11 @@ namespace Apex.UI
             Vector3 target;
             if (Mode == CameraMode.Cinematic)
             {
-                _yaw += dt * 5f;
-                _pitch = Mathf.Lerp(_pitch, 7f + Mathf.Sin(_t * 0.15f) * 5f, dt);
-                _dist = Mathf.Lerp(_dist, 8.6f + Mathf.Sin(_t * 0.1f) * 1.2f, dt);
-                target = new Vector3(0f, 0.65f, 0f);
+                // sway in front of the driver line-up (they stand at -z, in front of the logo wall)
+                _yaw = Mathf.LerpAngle(_yaw, 180f + Mathf.Sin(_t * 0.07f) * 26f, dt * 0.8f);
+                _pitch = Mathf.Lerp(_pitch, 6f + Mathf.Sin(_t * 0.15f) * 3f, dt);
+                _dist = Mathf.Lerp(_dist, 9.4f + Mathf.Sin(_t * 0.1f) * 0.8f, dt);
+                target = new Vector3(0f, 0.85f, -1.2f);
             }
             else
             {

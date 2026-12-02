@@ -184,6 +184,27 @@ namespace Apex.Tests
         }
     }
 
+    public sealed class AudioTests
+    {
+        [Test]
+        public void VictoryAnthemRendersCleanStereo()
+        {
+            float[] d = Audio.VictoryTheme.Render();
+            Assert.That(d.Length % 2, Is.EqualTo(0), "interleaved stereo");
+            float seconds = d.Length / 2f / Audio.VictoryTheme.SampleRate;
+            Assert.That(seconds, Is.InRange(25f, 40f));
+            float peak = 0f; double energy = 0;
+            foreach (float s in d)
+            {
+                Assert.That(float.IsNaN(s) || float.IsInfinity(s), Is.False);
+                peak = Mathf.Max(peak, Mathf.Abs(s));
+                energy += s * s;
+            }
+            Assert.That(peak, Is.InRange(0.5f, 1f));
+            Assert.That(System.Math.Sqrt(energy / d.Length), Is.GreaterThan(0.05), "not silent");
+        }
+    }
+
     public sealed class FormattingTests
     {
         [Test]

@@ -16,3 +16,8 @@ JavaEngine/data/
 __pycache__/
 Build/autotest/
 Assets_Source/Downloaded/*/*.zip
+
+# player-supplied music (may be copyrighted): never commit
+UnityGame/Assets/StreamingAssets/Music/*
+!UnityGame/Assets/StreamingAssets/Music/README.txt
+!UnityGame/Assets/StreamingAssets/Music/README.txt.meta

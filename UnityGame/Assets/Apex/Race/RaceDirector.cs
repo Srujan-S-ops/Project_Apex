@@ -36,6 +36,7 @@ namespace Apex.Race
         private ResultsUI _results;
         private SettingsUI _settingsUI;
         private AmbienceController _ambience;
+        private VictoryMusic _victory;
         private bool _paused;
         private bool _started;
         private AutoTestOptions _auto;
@@ -83,6 +84,7 @@ namespace Apex.Race
             _rig.Setup(cam, _world, _settings);
             _rig.SetTarget(_race.Player.Car, true);
             _ambience = _root.gameObject.AddComponent<AmbienceController>();
+            _victory = gameObject.AddComponent<VictoryMusic>();   // renders/loads the finish music in the background
             _ambience.Setup(_world, _settings);
             BuildUI();
             _race.LightsOut += () => _ambience.Cheer(0.8f);
@@ -240,6 +242,7 @@ namespace Apex.Race
                 _autopilot.RaceActive = true;
                 StartCoroutine(FinishCamera());
                 _ambience.Cheer(1f);
+                _victory.Play();
             }
         }
 
@@ -254,6 +257,7 @@ namespace Apex.Race
             yield return new WaitForSeconds(_cfg.mode == GameMode.QuickRace ? 2.5f : 0.3f);
             _hud.SetVisible(false);
             _results.Show();
+            _victory.Play();                       // Time Trial has no chequered flag: start it with the results
             if (_auto.Enabled)
             {
                 yield return new WaitForSecondsRealtime(1.5f);
