@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /** Message types of the Unity / engine protocol. */
+// JAVA CONCEPT: ENUM with a field + constructor (each constant maps to a wire name)
 public enum MessageType {
     HELLO("hello"), WELCOME("welcome"), PING("ping"), PONG("pong"),
     TRACK_DATA("trackData"), TRACK_ANALYSIS("trackAnalysis"),
@@ -21,6 +22,7 @@ public enum MessageType {
         return wire;
     }
 
+    // JAVA CONCEPT: STREAM API + LAMBDA + OPTIONAL
     public static Optional<MessageType> fromWire(String s) {
         return Arrays.stream(values()).filter(t -> t.wire.equals(s)).findFirst();
     }

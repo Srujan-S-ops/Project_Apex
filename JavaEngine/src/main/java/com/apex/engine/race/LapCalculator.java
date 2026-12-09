@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.OptionalDouble;
 
 /** Lap and sector validation plus lap statistics. */
+// JAVA CONCEPT: UTILITY CLASS: final + private constructor + only static methods
 public final class LapCalculator {
     /** Faster than this average speed (m/s) is physically impossible for a GT3 → reject. */
     private static final double MAX_AVERAGE_SPEED = 95.0;
@@ -26,6 +27,7 @@ public final class LapCalculator {
         return new LapRecord(m.driverId(), m.lap(), m.lapTime(), m.s1(), m.s2(), m.s3(), valid);
     }
 
+    // JAVA CONCEPT: STREAM API + METHOD REFERENCES (LapRecord::valid, LapRecord::lapTime) + OptionalDouble
     public static OptionalDouble best(Collection<LapRecord> laps) {
         return laps.stream().filter(LapRecord::valid).mapToDouble(LapRecord::lapTime).min();
     }

@@ -1,12 +1,15 @@
 package com.apex.engine.ai;
 
 /** Late-braking attacker: long overtaking window, dives down the inside, rarely defends early. */
+// JAVA CONCEPT: INHERITANCE: AggressivePersonality IS-A DriverPersonality (extends abstract class); 'final' = no further subclassing
 public final class AggressivePersonality extends DriverPersonality {
 
     public AggressivePersonality(Difficulty difficulty) {
+        // JAVA CONCEPT: SUPER KEYWORD: calls the parent class (DriverPersonality) constructor
         super(difficulty);
     }
 
+    // JAVA CONCEPT: METHOD OVERRIDING (runtime polymorphism): methods below replace the parent's versions with aggressive behaviour
     @Override
     public String name() {
         return "Aggressive";

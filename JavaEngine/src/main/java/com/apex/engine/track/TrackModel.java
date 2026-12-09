@@ -6,6 +6,7 @@ import com.apex.engine.error.TrackAnalysisException;
  * Immutable closed centre line sampled at uniform arc length, with per-sample width and the
  * horizontal right-hand normal. Encapsulates all geometry maths used by the analysers.
  */
+// JAVA CONCEPT: ENCAPSULATION + IMMUTABILITY: final class, private final fields, only getters
 public final class TrackModel {
     private final String trackId;
     private final double[] x, y, z, width;
@@ -14,6 +15,7 @@ public final class TrackModel {
     private final int count;
 
     public TrackModel(String trackId, float[] x, float[] y, float[] z, float[] width) {
+        // JAVA CONCEPT: INPUT VALIDATION: throws custom TrackAnalysisException for bad data
         if (x == null || y == null || z == null || width == null) {
             throw new TrackAnalysisException("track arrays missing");
         }
@@ -109,6 +111,7 @@ public final class TrackModel {
         return z[wrap(i)];
     }
 
+    // JAVA CONCEPT: STATIC METHOD: called on the class, TrackModel.signedCurvature(...)
     /** Signed curvature through points i-k, i, i+k of the given polyline (+ = right turn). */
     public static double signedCurvature(double[][] pts, int i, int k) {
         int n = pts.length;

@@ -4,12 +4,15 @@ import com.apex.engine.ai.DriverPersonality;
 import com.apex.engine.util.RollingWindow;
 
 /** Mutable per-driver state inside a RaceSession (guarded by the session's lock). */
+// JAVA CONCEPT: ENCAPSULATION: private fields + public getters; update()/onLap() are package-private (only race package can change state)
 public final class DriverState {
     private final int id;
     private final String name;
     private final String car;
     private final boolean player;
+    // JAVA CONCEPT: COMPOSITION (HAS-A) + POLYMORPHISM: stored as parent type, actual object is a subclass
     private final DriverPersonality personality;
+    // JAVA CONCEPT: GENERICS: RollingWindow<Float> (bounded generic class)
     private final RollingWindow<Float> speedWindow = new RollingWindow<>(20);
 
     private double distance;
@@ -29,6 +32,7 @@ public final class DriverState {
         this.personality = personality;
     }
 
+    // JAVA CONCEPT: OBJECT COPY: creates a new object with the same values (defensive copy)
     /** Defensive copy used for lock-free decision making. */
     public DriverState copy() {
         DriverState c = new DriverState(id, name, car, player, personality);

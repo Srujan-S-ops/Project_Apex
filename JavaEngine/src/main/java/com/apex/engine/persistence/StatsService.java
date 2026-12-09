@@ -31,6 +31,7 @@ public class StatsService {
     private final LapRecordRepository laps;
     private final PlayerStatsRepository stats;
 
+    // JAVA CONCEPT: DEPENDENCY INJECTION via constructor (Spring passes the repositories)
     public StatsService(RaceRepository races, RaceResultRepository results, LapRecordRepository laps, PlayerStatsRepository stats) {
         this.races = races;
         this.results = results;
@@ -52,6 +53,7 @@ public class StatsService {
      * Stores the final classification. Idempotent per session id: clients resend results after a
      * reconnection, duplicates return the existing race id.
      */
+    // JAVA CONCEPT: ANNOTATION @Transactional: all DB writes succeed together or all roll back
     @Transactional
     public Dtos.RaceSaved saveRace(Dtos.RaceFinished f) {
         Optional<RaceEntity> existing = races.findBySession(f.sessionId());
@@ -61,6 +63,7 @@ public class StatsService {
             return new Dtos.RaceSaved(existing.get().id(), false, (float) previousBest);
         }
         List<Dtos.ResultDto> rs = f.results() == null ? List.of() : f.results();
+        // JAVA CONCEPT: STREAM API + METHOD REFERENCE
         Dtos.ResultDto player = rs.stream().filter(Dtos.ResultDto::isPlayer).findFirst().orElse(null);
         long raceId = races.insert(new RaceEntity(0, f.sessionId(), f.mode(), f.trackId(), f.difficulty(), f.car(), f.laps(), rs.size(),
                 player != null ? player.position() : 0,
@@ -92,6 +95,7 @@ public class StatsService {
         PlayerStatsEntity s = stats.get();
         String track = trackId == null ? "harbour_gp" : trackId;
         double best = laps.playerBest(track, null).orElse(0.0);
+        // JAVA CONCEPT: STREAM API: map() with lambdas, then toList()
         List<Dtos.RecentRaceDto> recent = races.recent(5).stream()
                 .map(r -> new Dtos.RecentRaceDto(r.id(), r.createdAt() == null ? "" : r.createdAt().format(DATE), r.mode(), r.trackId(),
                         r.difficulty(), r.playerPosition(), r.fieldSize(),

@@ -80,3 +80,24 @@ See `Documentation/04_Testing_Report.md` for results.
 - [Known limitations](Documentation/05_Known_Limitations.md)
 - [Visual overhaul](Documentation/06_Visual_Overhaul.md) · [before/after](Documentation/screenshots/before_after.jpg)
 - [Formula car class](Documentation/07_Formula_Class.md)
+- [Java concepts demo guide (PDF)](Documentation/Java_Concepts_Demo_Guide.pdf)
+
+## Java concepts in the engine
+
+Every place in `JavaEngine/src/main/java` that uses an OOP or core Java concept has a comment
+starting with `// JAVA CONCEPT:` right above the code (124 comments in 41 files). Search the code for
+`JAVA CONCEPT` to jump to any of them; the
+[demo guide PDF](Documentation/Java_Concepts_Demo_Guide.pdf) lists every one by file and line.
+
+| Concept | Where to look (`com.apex.engine`) |
+|---|---|
+| Interface | `ai/DrivingBehaviour` |
+| Abstraction (abstract class, abstract methods, template method) | `ai/DriverPersonality`, `persistence/JdbcRepository` |
+| Inheritance, `super`, method overriding | `ai/AggressivePersonality`, `ai/BalancedPersonality`, `ai/DefensivePersonality`, `persistence/Repositories` |
+| Runtime polymorphism / upcasting | `ai/AIDecisionEngine`, `ai/PersonalityFactory` (factory pattern) |
+| Encapsulation | `race/DriverState`, `race/RaceSession`, `track/TrackModel`, `net/ClientConnection` |
+| Custom exception hierarchy, constructor overloading | `error/ApexException` and its subclasses |
+| Generics (incl. bounded) | `persistence/JdbcRepository`, `util/RollingWindow`, `net/MessageRouter` |
+| Enums, records | `ai/Difficulty`, `track/CornerType`, `net/MessageType`; `ai/AICommand`, `net/dto/Dtos`, `track/VehicleEnvelope` |
+| Collections, lambdas, Stream API, Optional | `race/Leaderboard`, `race/RaceSessionManager`, `track/TrackAnalyzer`, `persistence/StatsService` |
+| Multithreading and synchronization | `ai/AIDecisionEngine`, `config/EngineConfig`, `race/RaceSession`, `net/HeartbeatMonitor` |

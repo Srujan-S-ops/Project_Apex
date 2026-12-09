@@ -6,6 +6,7 @@ import com.apex.engine.track.CornerType;
  * Everything a personality needs to decide, computed from an immutable snapshot.
  * Gaps are +∞ when there is no car ahead / behind.
  */
+// JAVA CONCEPT: RECORD: immutable data carrier (all fields final, getters auto-generated) + extra helper methods
 public record DecisionContext(
         int driverId,
         int position,

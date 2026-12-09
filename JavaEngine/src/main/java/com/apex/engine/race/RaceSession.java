@@ -14,7 +14,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Server-side model of one race / time-trial session. Telemetry, lap events and decision snapshots
  * may arrive on different threads, so all mutation is synchronized on this instance.
  */
+// JAVA CONCEPT: ENCAPSULATION + THREAD SAFETY: private final fields; mutating methods are synchronized
 public final class RaceSession {
+    // JAVA CONCEPT: NESTED ENUM
     public enum Status { RUNNING, FINISHED }
 
     private final String id;
@@ -23,6 +25,7 @@ public final class RaceSession {
     private final String trackId;
     private final int laps;
     private final double trackLength;
+    // JAVA CONCEPT: COLLECTIONS (ConcurrentHashMap, synchronizedList) + COMPOSITION: RaceSession HAS-A Leaderboard and DriverStates
     private final Map<Integer, DriverState> drivers = new ConcurrentHashMap<>();
     private final List<LapRecord> lapHistory = Collections.synchronizedList(new ArrayList<>());
     private final Leaderboard leaderboard = new Leaderboard();
@@ -30,6 +33,7 @@ public final class RaceSession {
     private volatile double raceTime;
     private volatile Status status = Status.RUNNING;
 
+    // JAVA CONCEPT: PARAMETERISED CONSTRUCTOR: builds the object from the SessionStart message
     public RaceSession(Dtos.SessionStart s) {
         this.id = s.sessionId();
         this.mode = s.mode() == null ? "QuickRace" : s.mode();
@@ -41,6 +45,7 @@ public final class RaceSession {
     }
 
     /** (Re-)registers drivers; called on creation and when a client reconnects. */
+    // JAVA CONCEPT: SYNCHRONIZED METHOD + LAMBDA: computeIfAbsent creates DriverState; PersonalityFactory returns a polymorphic personality
     public synchronized void registerDrivers(List<Dtos.DriverDto> list) {
         if (list == null) {
             return;
@@ -92,6 +97,7 @@ public final class RaceSession {
     }
 
     public List<LapRecord> lapHistory() {
+        // JAVA CONCEPT: SYNCHRONIZED BLOCK + immutable copy (List.copyOf)
         synchronized (lapHistory) {
             return List.copyOf(lapHistory);
         }

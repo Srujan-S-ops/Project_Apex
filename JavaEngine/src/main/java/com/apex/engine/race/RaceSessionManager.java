@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Registry of active race sessions (ConcurrentHashMap, safe for concurrent clients). */
+// JAVA CONCEPT: ANNOTATION @Service: one shared Spring bean managing all sessions
 @Service
 public class RaceSessionManager {
     private static final Logger LOG = LoggerFactory.getLogger(RaceSessionManager.class);
@@ -24,12 +25,14 @@ public class RaceSessionManager {
 
     /** Creates the session, or re-attaches to it after a client reconnection (idempotent). */
     public RaceSession start(Dtos.SessionStart s) {
+        // JAVA CONCEPT: THROWING CUSTOM EXCEPTION: ProtocolException for invalid input
         if (s == null || s.sessionId() == null || s.sessionId().isBlank()) {
             throw new ProtocolException("sessionStart requires a sessionId");
         }
         if (s.drivers() == null || s.drivers().isEmpty()) {
             throw new ProtocolException("sessionStart requires at least one driver");
         }
+        // JAVA CONCEPT: LAMBDA + ConcurrentHashMap.compute: atomic create-or-reuse of a session
         RaceSession session = sessions.compute(s.sessionId(), (id, existing) -> {
             if (existing != null) {
                 existing.registerDrivers(s.drivers());
@@ -44,6 +47,7 @@ public class RaceSessionManager {
 
     public RaceSession get(String id) {
         RaceSession s = id == null ? null : sessions.get(id);
+        // JAVA CONCEPT: THROWING CUSTOM EXCEPTION: SessionNotFoundException
         if (s == null) {
             throw new SessionNotFoundException(id);
         }
@@ -57,6 +61,7 @@ public class RaceSessionManager {
     public int evictIdle() {
         long now = System.currentTimeMillis();
         int before = sessions.size();
+        // JAVA CONCEPT: LAMBDA (Predicate) with removeIf
         sessions.values().removeIf(s -> now - s.lastActivity() > idleTimeoutMs);
         return before - sessions.size();
     }

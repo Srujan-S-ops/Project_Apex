@@ -5,6 +5,7 @@ import java.util.List;
 /**
  * Wire DTOs shared with the Unity client (Apex.Net.Protocol). Component names are the contract.
  */
+// JAVA CONCEPT: NESTED RECORDS: final class with private constructor grouping many static nested record types (DTOs)
 public final class Dtos {
     private Dtos() {
     }

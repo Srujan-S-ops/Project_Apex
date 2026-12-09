@@ -3,9 +3,11 @@ package com.apex.engine.track;
 import java.util.List;
 
 /** Result of analysing a circuit for a vehicle envelope. */
+// JAVA CONCEPT: RECORD holding the analysis result
 public record TrackAnalysis(TrackModel model, double[] lineOffset, double[] speed, double[] curvature,
                             List<Corner> corners, List<Integer> brakingZones) {
 
+    // JAVA CONCEPT: COMPACT CONSTRUCTOR of a record: makes the lists immutable
     public TrackAnalysis {
         corners = List.copyOf(corners);
         brakingZones = List.copyOf(brakingZones);

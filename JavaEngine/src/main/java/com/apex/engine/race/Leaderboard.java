@@ -15,8 +15,10 @@ import java.util.TreeMap;
  * distance; a gap is "now" minus the time the car ahead passed the same distance.
  * Not thread-safe on its own — always used under the owning RaceSession lock.
  */
+// JAVA CONCEPT: ACCESS MODIFIER: default (package-private) class - visible only inside the race package
 final class Leaderboard {
     private static final int MAX_SAMPLES = 6000;
+    // JAVA CONCEPT: COLLECTIONS + GENERICS: HashMap of TreeMaps (NavigableMap keeps keys sorted)
     private final Map<Integer, NavigableMap<Double, Double>> timeAtDistance = new HashMap<>();
 
     void record(int driverId, double distance, double raceTime) {
@@ -50,6 +52,7 @@ final class Leaderboard {
     List<Dtos.StandingDto> standings(Iterable<DriverState> drivers, double raceTime) {
         List<DriverState> sorted = new ArrayList<>();
         drivers.forEach(sorted::add);
+        // JAVA CONCEPT: COMPARATOR + METHOD REFERENCE: sort by distance, descending
         sorted.sort(Comparator.comparingDouble(DriverState::distance).reversed());
         List<Dtos.StandingDto> out = new ArrayList<>(sorted.size());
         DriverState leader = sorted.isEmpty() ? null : sorted.get(0);

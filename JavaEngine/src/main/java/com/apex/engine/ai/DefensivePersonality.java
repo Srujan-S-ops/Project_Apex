@@ -1,12 +1,15 @@
 package com.apex.engine.ai;
 
 /** Position keeper: covers the inside early, only passes at clear opportunities, manages gaps. */
+// JAVA CONCEPT: INHERITANCE: DefensivePersonality IS-A DriverPersonality (extends abstract class)
 public final class DefensivePersonality extends DriverPersonality {
 
     public DefensivePersonality(Difficulty difficulty) {
+        // JAVA CONCEPT: SUPER KEYWORD: calls the parent class (DriverPersonality) constructor
         super(difficulty);
     }
 
+    // JAVA CONCEPT: METHOD OVERRIDING (runtime polymorphism): methods below give defensive behaviour
     @Override
     public String name() {
         return "Defensive";

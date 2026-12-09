@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Live client connections keyed by WebSocket session id. */
 @Component
 public class ConnectionRegistry {
+    // JAVA CONCEPT: COLLECTIONS + GENERICS: thread-safe ConcurrentHashMap<String, ClientConnection>
     private final Map<String, ClientConnection> connections = new ConcurrentHashMap<>();
 
     public void add(ClientConnection c) {

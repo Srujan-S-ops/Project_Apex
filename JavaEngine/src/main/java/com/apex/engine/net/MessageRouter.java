@@ -50,8 +50,10 @@ public class MessageRouter {
     }
 
     public void route(ClientConnection c, Envelope env) {
+        // JAVA CONCEPT: OPTIONAL + LAMBDA: orElseThrow throws our custom exception when the Optional is empty
         MessageType type = MessageType.fromWire(env.type())
                 .orElseThrow(() -> new ProtocolException("unknown message type '" + env.type() + "'"));
+        // JAVA CONCEPT: ENUM SWITCH with arrow labels
         switch (type) {
             case HELLO -> {
                 Dtos.Hello h = parse(env, Dtos.Hello.class);
@@ -72,6 +74,7 @@ public class MessageRouter {
         }
     }
 
+    // JAVA CONCEPT: GENERIC METHOD: <T> T parse(..., Class<T>) works for any DTO type
     private <T> T parse(Envelope env, Class<T> type) {
         if (env.payload() == null || env.payload().isBlank()) {
             throw new ProtocolException(env.type() + ": empty payload");
@@ -88,11 +91,13 @@ public class MessageRouter {
     }
 
     private void onTrackData(ClientConnection c, Dtos.TrackData data) {
+        // JAVA CONCEPT: MULTITHREADING (async): CompletableFuture runs analysis on another thread; exceptionally() handles errors
         // CPU-heavy: run off the WebSocket thread, reply asynchronously
         CompletableFuture.supplyAsync(() -> analyzer.analyse(data), analysisExecutor)
                 .thenAccept(a -> c.send(MessageType.TRACK_ANALYSIS, analyzer.toDto(a)))
                 .exceptionally(ex -> {
                     Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                    // JAVA CONCEPT: PATTERN MATCHING for instanceof (Java 16+)
                     String code = cause instanceof ApexException ae ? ae.getCode() : "INTERNAL";
                     LOG.warn("Track analysis failed: {}", cause.getMessage());
                     c.send(MessageType.ERROR, new Dtos.ErrorDto(code, cause.getMessage()));
@@ -106,6 +111,7 @@ public class MessageRouter {
         TrackAnalysis analysis = analyzer.forTrack(s.trackId());
         List<AICommand> decisions = ai.decideAll(s, analysis);
         if (!decisions.isEmpty()) {
+            // JAVA CONCEPT: STREAM API + METHOD REFERENCE (AICommand::toDto)
             c.send(MessageType.AI_COMMANDS, new Dtos.AICommands(s.id(), decisions.stream().map(AICommand::toDto).toList()));
         }
         if ("QuickRace".equalsIgnoreCase(s.mode()) && c.standingsDue(standingsIntervalMs)) {

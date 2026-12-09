@@ -9,6 +9,7 @@ public final class RacingLineOptimizer {
     private final int iterations;
     private final int neighbour;
 
+    // JAVA CONCEPT: CONSTRUCTOR OVERLOADING + CHAINING: the no-arg constructor below calls this one via this(...)
     public RacingLineOptimizer(double margin, int iterations, int neighbour) {
         this.margin = margin;
         this.iterations = iterations;
@@ -23,6 +24,7 @@ public final class RacingLineOptimizer {
         int n = t.count();
         double[] off = new double[n];
         double[] next = new double[n];
+        // JAVA CONCEPT: 2D ARRAY (array of arrays)
         double[][] pts = new double[n][];
         for (int it = 0; it < iterations; it++) {
             for (int i = 0; i < n; i++) {

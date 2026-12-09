@@ -8,6 +8,7 @@ import java.util.Deque;
  *
  * @param <T> numeric sample type
  */
+// JAVA CONCEPT: BOUNDED GENERICS: <T extends Number> - T can only be Integer, Float, Double...
 public final class RollingWindow<T extends Number> {
     private final int capacity;
     private final Deque<T> samples;
@@ -20,6 +21,7 @@ public final class RollingWindow<T extends Number> {
         this.samples = new ArrayDeque<>(capacity);
     }
 
+    // JAVA CONCEPT: SYNCHRONIZED METHODS: thread-safe access to the shared deque
     public synchronized void add(T value) {
         if (samples.size() == capacity) {
             samples.removeFirst();
@@ -32,6 +34,7 @@ public final class RollingWindow<T extends Number> {
             return 0.0;
         }
         double sum = 0.0;
+        // JAVA CONCEPT: GENERICS: s.doubleValue() is allowed because T extends Number
         for (T s : samples) {
             sum += s.doubleValue();
         }

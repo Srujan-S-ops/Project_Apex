@@ -27,13 +27,16 @@ import java.util.concurrent.atomic.AtomicLong;
  * neutral RACE command so one bad decision can never stall the race.
  */
 @Service
+// JAVA CONCEPT: MULTITHREADING: uses an ExecutorService thread pool to decide every AI driver in parallel
 public class AIDecisionEngine {
     private static final Logger LOG = LoggerFactory.getLogger(AIDecisionEngine.class);
     private final ExecutorService executor;
     private final long timeoutMs;
+    // JAVA CONCEPT: THREAD SAFETY: AtomicLong counters can be updated from many threads without locks
     private final AtomicLong decisions = new AtomicLong();
     private final AtomicLong fallbacks = new AtomicLong();
 
+    // JAVA CONCEPT: CONSTRUCTOR + DEPENDENCY INJECTION: Spring passes the thread pool and timeout in
     public AIDecisionEngine(@Qualifier("aiExecutor") ExecutorService executor,
                             @Value("${apex.ai.decision-timeout-ms:40}") long timeoutMs) {
         this.executor = executor;
@@ -43,6 +46,7 @@ public class AIDecisionEngine {
     public List<AICommand> decideAll(RaceSession session, TrackAnalysis analysis) {
         List<DriverState> snapshot = session.snapshot();
         snapshot.sort(Comparator.comparingDouble(DriverState::distance).reversed());
+        // JAVA CONCEPT: GENERICS + COLLECTIONS: List<Callable<AICommand>> is a type-safe list of tasks
         List<Callable<AICommand>> tasks = new ArrayList<>();
         List<Integer> ids = new ArrayList<>();
         for (DriverState d : snapshot) {
@@ -50,7 +54,9 @@ public class AIDecisionEngine {
                 continue;
             }
             DecisionContext ctx = buildContext(d, snapshot, session, analysis);
+            // JAVA CONCEPT: RUNTIME POLYMORPHISM (dynamic binding): interface reference DrivingBehaviour holds an Aggressive/Balanced/Defensive object; which decide() runs is chosen at runtime
             DrivingBehaviour behaviour = d.personality();
+            // JAVA CONCEPT: LAMBDA EXPRESSION: () -> ... implements the Callable functional interface
             tasks.add(() -> behaviour.decide(ctx));
             ids.add(d.id());
         }
@@ -58,6 +64,7 @@ public class AIDecisionEngine {
         if (tasks.isEmpty()) {
             return out;
         }
+        // JAVA CONCEPT: EXCEPTION HANDLING + MULTITHREADING: invokeAll runs all tasks with a timeout; InterruptedException is caught
         try {
             List<Future<AICommand>> futures = executor.invokeAll(tasks, timeoutMs, TimeUnit.MILLISECONDS);
             for (int i = 0; i < futures.size(); i++) {
@@ -71,6 +78,7 @@ public class AIDecisionEngine {
         return out;
     }
 
+    // JAVA CONCEPT: EXCEPTION HANDLING: multiple catch blocks (CancellationException, ExecutionException, InterruptedException)
     private AICommand resolve(Future<AICommand> f, int id) {
         try {
             AICommand c = f.get();

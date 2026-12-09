@@ -15,6 +15,7 @@ import java.util.function.Supplier;
  * @param <T>  entity type
  * @param <ID> primary-key type
  */
+// JAVA CONCEPT: ABSTRACT CLASS + GENERICS: generic base class JdbcRepository<T, ID> reused by all repositories
 public abstract class JdbcRepository<T, ID> {
     protected final JdbcTemplate jdbc;
 
@@ -22,12 +23,14 @@ public abstract class JdbcRepository<T, ID> {
         this.jdbc = jdbc;
     }
 
+    // JAVA CONCEPT: ABSTRACT METHODS: each subclass supplies its table name, id column and row mapper
     protected abstract String table();
 
     protected abstract String idColumn();
 
     protected abstract RowMapper<T> mapper();
 
+    // JAVA CONCEPT: CODE REUSE via INHERITANCE: these finder methods are inherited by every subclass
     public Optional<T> findById(ID id) {
         return guard(() -> jdbc.query("SELECT * FROM " + table() + " WHERE " + idColumn() + " = ?", mapper(), id).stream().findFirst());
     }
@@ -41,6 +44,7 @@ public abstract class JdbcRepository<T, ID> {
         return n == null ? 0 : n;
     }
 
+    // JAVA CONCEPT: GENERIC METHOD + EXCEPTION TRANSLATION: Supplier<R> functional interface; DataAccessException rethrown as our PersistenceException
     /** Translates Spring data-access failures into the engine's exception hierarchy. */
     protected <R> R guard(Supplier<R> action) {
         try {

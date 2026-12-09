@@ -1,6 +1,7 @@
 package com.apex.engine.track;
 
 /** Corner classification by apex speed. */
+// JAVA CONCEPT: ENUM with fields + constructor
 public enum CornerType {
     HAIRPIN(0, 22),
     SLOW(22, 33),
@@ -15,6 +16,7 @@ public enum CornerType {
         this.maxMs = maxMs;
     }
 
+    // JAVA CONCEPT: ENUM values() loop: iterate over all constants
     public static CornerType classify(double apexSpeedMs) {
         for (CornerType t : values()) {
             if (apexSpeedMs >= t.minMs && apexSpeedMs < t.maxMs) {

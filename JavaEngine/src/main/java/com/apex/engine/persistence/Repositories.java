@@ -34,7 +34,9 @@ public final class Repositories {
     }
 
     @Repository
+    // JAVA CONCEPT: INHERITANCE + GENERICS: static nested class extends JdbcRepository<RaceEntity, Long>
     public static class RaceRepository extends JdbcRepository<RaceEntity, Long> {
+        // JAVA CONCEPT: LAMBDA: RowMapper functional interface implemented as a lambda
         private static final RowMapper<RaceEntity> MAPPER = (rs, i) -> new RaceEntity(
                 rs.getLong("id"), rs.getString("session_id"), rs.getString("mode"), rs.getString("track_id"),
                 rs.getString("difficulty"), rs.getString("car"), rs.getInt("laps"), rs.getInt("field_size"),
@@ -45,6 +47,7 @@ public final class Repositories {
             super(jdbc);
         }
 
+        // JAVA CONCEPT: METHOD OVERRIDING: implementing the abstract methods of JdbcRepository
         @Override protected String table() { return "race"; }
         @Override protected String idColumn() { return "id"; }
         @Override protected RowMapper<RaceEntity> mapper() { return MAPPER; }
@@ -83,6 +86,7 @@ public final class Repositories {
     }
 
     @Repository
+    // JAVA CONCEPT: INHERITANCE + GENERICS: extends JdbcRepository<RaceResultEntity, Long>
     public static class RaceResultRepository extends JdbcRepository<RaceResultEntity, Long> {
         private static final RowMapper<RaceResultEntity> MAPPER = (rs, i) -> new RaceResultEntity(
                 rs.getLong("id"), rs.getLong("race_id"), rs.getInt("driver_id"), rs.getString("name"), rs.getBoolean("is_player"),
@@ -107,6 +111,7 @@ public final class Repositories {
     }
 
     @Repository
+    // JAVA CONCEPT: INHERITANCE + GENERICS: extends JdbcRepository<LapRecordEntity, Long>
     public static class LapRecordRepository extends JdbcRepository<LapRecordEntity, Long> {
         private static final RowMapper<LapRecordEntity> MAPPER = (rs, i) -> new LapRecordEntity(
                 rs.getLong("id"), (Long) rs.getObject("race_id"), rs.getString("session_id"), rs.getString("track_id"), rs.getString("mode"),
@@ -150,6 +155,7 @@ public final class Repositories {
     }
 
     @Repository
+    // JAVA CONCEPT: INHERITANCE + GENERICS: extends JdbcRepository<PlayerStatsEntity, String> (different key type)
     public static class PlayerStatsRepository extends JdbcRepository<PlayerStatsEntity, String> {
         public static final String PLAYER = "PLAYER";
         private static final RowMapper<PlayerStatsEntity> MAPPER = (rs, i) -> new PlayerStatsEntity(
@@ -164,6 +170,7 @@ public final class Repositories {
         @Override protected RowMapper<PlayerStatsEntity> mapper() { return MAPPER; }
 
         public PlayerStatsEntity get() {
+            // JAVA CONCEPT: INHERITED METHOD: findById() comes from the parent JdbcRepository
             return findById(PLAYER).orElse(new PlayerStatsEntity(PLAYER, 0, 0, 0, 0, null));
         }
 

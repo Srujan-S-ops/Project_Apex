@@ -3,6 +3,7 @@ package com.apex.engine.persistence;
 import java.time.LocalDateTime;
 
 /** Persistent entities (records map 1:1 to the H2 tables in schema.sql). */
+// JAVA CONCEPT: NESTED RECORDS: database rows modelled as immutable records
 public final class Entities {
     private Entities() {
     }

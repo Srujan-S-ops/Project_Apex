@@ -11,6 +11,7 @@ import org.springframework.web.socket.server.standard.ServletServerContainerFact
 /** Registers the /apex endpoint and sizes buffers for track geometry payloads. */
 @Configuration
 @EnableWebSocket
+// JAVA CONCEPT: INTERFACE IMPLEMENTATION: implements Spring's WebSocketConfigurer interface
 public class WebSocketConfig implements WebSocketConfigurer {
     private final ApexWebSocketHandler handler;
 
@@ -18,6 +19,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
         this.handler = handler;
     }
 
+    // JAVA CONCEPT: METHOD OVERRIDING: implementing the interface's method
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         registry.addHandler(handler, "/apex").setAllowedOrigins("*");

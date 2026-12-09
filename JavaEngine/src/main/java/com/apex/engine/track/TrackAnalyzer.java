@@ -22,6 +22,7 @@ public class TrackAnalyzer {
     private static final Logger LOG = LoggerFactory.getLogger(TrackAnalyzer.class);
     private static final double CORNER_THRESHOLD = 1.0 / 160.0;
 
+    // JAVA CONCEPT: COMPOSITION (HAS-A): TrackAnalyzer has a RacingLineOptimizer, SpeedProfileCalculator and a ConcurrentHashMap cache
     private final RacingLineOptimizer lineOptimizer = new RacingLineOptimizer();
     private final SpeedProfileCalculator speedCalculator = new SpeedProfileCalculator();
     private final Map<String, TrackAnalysis> cache = new ConcurrentHashMap<>();
@@ -31,11 +32,13 @@ public class TrackAnalyzer {
             throw new TrackAnalysisException("no track data");
         }
         String key = data.trackId() + ":" + Arrays.hashCode(data.x()) + ":" + Arrays.hashCode(data.z()) + ":" + data.mu();
+        // JAVA CONCEPT: LAMBDA + caching with computeIfAbsent
         return cache.computeIfAbsent(key, k -> compute(data));
     }
 
     /** Latest analysis for a track id (any envelope), if present. */
     public TrackAnalysis forTrack(String trackId) {
+        // JAVA CONCEPT: STREAM API: filter / map / findFirst with lambda and method reference
         return cache.entrySet().stream()
                 .filter(e -> e.getKey().startsWith(trackId + ":"))
                 .map(Map.Entry::getValue)
@@ -46,6 +49,7 @@ public class TrackAnalyzer {
         long t0 = System.nanoTime();
         TrackModel model = new TrackModel(d.trackId(), d.x(), d.y(), d.z(), d.width());
         VehicleEnvelope env;
+        // JAVA CONCEPT: EXCEPTION HANDLING: catch invalid input and fall back to a default object
         try {
             env = new VehicleEnvelope(d.mu(), d.massKg(), d.downforceCoef(), d.maxAccel(), d.maxBrake(), d.topSpeed());
         } catch (IllegalArgumentException e) {

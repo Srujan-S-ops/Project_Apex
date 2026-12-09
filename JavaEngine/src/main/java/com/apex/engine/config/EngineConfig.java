@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /** Shared infrastructure beans: JSON mapper and worker pools. */
 @Configuration
+// JAVA CONCEPT: ANNOTATIONS: @Configuration / @Bean - Spring creates and manages these objects
 public class EngineConfig {
 
     @Bean
@@ -24,6 +25,7 @@ public class EngineConfig {
 
     /** Parallel per-driver AI decisions. */
     @Bean(destroyMethod = "shutdown")
+    // JAVA CONCEPT: MULTITHREADING: fixed-size thread pool (ExecutorService)
     public ExecutorService aiExecutor(@Value("${apex.ai.threads:4}") int threads) {
         return Executors.newFixedThreadPool(Math.max(2, threads), named("apex-ai"));
     }
@@ -34,6 +36,7 @@ public class EngineConfig {
         return Executors.newFixedThreadPool(2, named("apex-analysis"));
     }
 
+    // JAVA CONCEPT: LAMBDA + FUNCTIONAL INTERFACE: ThreadFactory implemented with a lambda that makes daemon threads
     private static ThreadFactory named(String prefix) {
         AtomicInteger n = new AtomicInteger();
         return r -> {

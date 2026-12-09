@@ -12,12 +12,14 @@ import java.io.IOException;
 import java.util.concurrent.atomic.AtomicLong;
 
 /** One connected Unity client. Sends are thread-safe (decorated session with bounded buffer). */
+// JAVA CONCEPT: ENCAPSULATION: all fields private, used only through public methods
 public final class ClientConnection {
     private static final Logger LOG = LoggerFactory.getLogger(ClientConnection.class);
 
     private final WebSocketSession session;
     private final ObjectMapper mapper;
     private final AtomicLong seq = new AtomicLong();
+    // JAVA CONCEPT: VOLATILE: changes are visible to all threads immediately
     private volatile long lastSeenMillis = System.currentTimeMillis();
     private volatile String raceSessionId;
     private volatile long lastStandingsMillis;
@@ -65,6 +67,7 @@ public final class ClientConnection {
         if (!session.isOpen()) {
             return;
         }
+        // JAVA CONCEPT: EXCEPTION HANDLING: multi-catch (IOException | IllegalStateException)
         try {
             String inner = mapper.writeValueAsString(payload);
             String json = mapper.writeValueAsString(new Envelope(type.wire(), seq.incrementAndGet(), inner));

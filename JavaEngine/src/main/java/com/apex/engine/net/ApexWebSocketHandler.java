@@ -18,6 +18,7 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
  * {@code error} message instead of dropping the connection.
  */
 @Component
+// JAVA CONCEPT: INHERITANCE: extends Spring's TextWebSocketHandler and overrides its callback methods
 public class ApexWebSocketHandler extends TextWebSocketHandler {
     private static final Logger LOG = LoggerFactory.getLogger(ApexWebSocketHandler.class);
     private final ObjectMapper mapper;
@@ -30,6 +31,7 @@ public class ApexWebSocketHandler extends TextWebSocketHandler {
         this.router = router;
     }
 
+    // JAVA CONCEPT: METHOD OVERRIDING: Spring calls these overridden methods on connect / message / error / close
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         session.setTextMessageSizeLimit(4 * 1024 * 1024);
@@ -44,6 +46,7 @@ public class ApexWebSocketHandler extends TextWebSocketHandler {
             return;
         }
         c.touch();
+        // JAVA CONCEPT: EXCEPTION HANDLING: specific ApexException caught first, then general RuntimeException (order matters)
         try {
             Envelope env = decode(message.getPayload());
             router.route(c, env);
@@ -57,6 +60,7 @@ public class ApexWebSocketHandler extends TextWebSocketHandler {
     }
 
     private Envelope decode(String raw) {
+        // JAVA CONCEPT: EXCEPTION CHAINING: checked JsonProcessingException wrapped in our custom ProtocolException and thrown
         try {
             Envelope env = mapper.readValue(raw, Envelope.class);
             if (env == null || env.type() == null || env.type().isBlank()) {

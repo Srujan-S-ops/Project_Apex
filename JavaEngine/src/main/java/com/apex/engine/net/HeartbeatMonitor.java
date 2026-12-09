@@ -22,6 +22,7 @@ public class HeartbeatMonitor {
         this.timeoutMs = timeoutSeconds * 1000L;
     }
 
+    // JAVA CONCEPT: MULTITHREADING (scheduling): @Scheduled runs sweep() on a background thread every 5 s
     @Scheduled(fixedDelay = 5000)
     public void sweep() {
         for (ClientConnection c : registry.all()) {
